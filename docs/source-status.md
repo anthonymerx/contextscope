@@ -28,7 +28,7 @@ The registry was checked independently on 2026-10-16: its `latest` tag was
 records the public tarball's SHA-256 and verifies its registry SHA-512 integrity.
 That version predates the corrections; 0.4.0 contains them.
 
-The [public demo](https://antonsoo.github.io/contextscope/) was updated from
+The [public demo](https://anthonymerx.github.io/contextscope/) was updated from
 tested source `6dd0252`. Its
 [canonical HTTP receipt](../studies/mcp-context/results/hosting.json)
 compares all 42 production files with the clean build, without cache-busting

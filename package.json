@@ -5,13 +5,13 @@
   "type": "module",
   "author": "Anthony Mercer",
   "license": "MIT",
-  "homepage": "https://antonsoo.github.io/contextscope/",
+  "homepage": "https://anthonymerx.github.io/contextscope/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/antonsoo/contextscope.git"
+    "url": "git+https://github.com/anthonymerx/contextscope.git"
   },
   "bugs": {
-    "url": "https://github.com/antonsoo/contextscope/issues"
+    "url": "https://github.com/anthonymerx/contextscope/issues"
   },
   "publishConfig": {
     "access": "public"

@@ -107,7 +107,7 @@ function shellHtml(): string {
       <main><div class="content" id="content" role="tabpanel" tabindex="0"></div></main>
       <footer class="app-footer">
         contextscope is local-first: analysis runs in your browser, nothing is uploaded. Claude token counts are estimates (≈) - see
-        <a href="https://github.com/antonsoo/contextscope#accuracy-and-limitations" target="_blank" rel="noopener">accuracy and limitations</a>.
+        <a href="https://github.com/anthonymerx/contextscope#accuracy-and-limitations" target="_blank" rel="noopener">accuracy and limitations</a>.
         Text comparisons use <a href="${import.meta.env.BASE_URL}jsdiff-LICENSE.txt" target="_blank" rel="noopener">jsdiff (BSD-3-Clause)</a>.
       </footer>
     </div>

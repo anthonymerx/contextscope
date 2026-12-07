@@ -4,7 +4,7 @@ See what's actually in your LLM context window, and why your prompt cache keeps 
 
 [![npm](https://img.shields.io/npm/v/@anthonymercer/contextscope)](https://www.npmjs.com/package/@anthonymercer/contextscope)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Live demo](https://img.shields.io/badge/live%20demo-antonsoo.github.io%2Fcontextscope-1baf7a)](https://antonsoo.github.io/contextscope/)
+[![Live demo](https://img.shields.io/badge/live%20demo-anthonymerx.github.io%2Fcontextscope-1baf7a)](https://anthonymerx.github.io/contextscope/)
 
 <p align="center">
   <img src="docs/assets/web-dashboard-dark.png" alt="contextscope web app on a synthetic 24-turn coding-agent session: headline numbers, two grouped findings (a timestamp in the system prompt breaks the cache on requests 2 to 24), and a token-usage treemap of the 78,715-token last request" width="880">
@@ -98,7 +98,7 @@ corrections, including [processing-speed scopes and prices](studies/fast-mode/RE
 To work from source with the bundled examples, clone the repository:
 
 ```sh
-git clone https://github.com/antonsoo/contextscope && cd contextscope
+git clone https://github.com/anthonymerx/contextscope && cd contextscope
 npm ci
 node dist/cli/index.js analyze examples/anthropic-agent-cache-bust.jsonl.gz
 ```
@@ -106,7 +106,7 @@ node dist/cli/index.js analyze examples/anthropic-agent-cache-bust.jsonl.gz
 `npm ci` runs the package's `prepare` script, which compiles the CLI and
 library with `tsc`.
 
-Or skip the CLI and open **[antonsoo.github.io/contextscope](https://antonsoo.github.io/contextscope/)**:
+Or skip the CLI and open **[anthonymerx.github.io/contextscope](https://anthonymerx.github.io/contextscope/)**:
 drop a request file, paste one, or click a built-in example.
 
 ## Features
@@ -762,4 +762,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-<sub>Part of [Officina](https://antonsoo.github.io/officina/), a set of small open-source tools by [Anthony Mercer](https://github.com/antonsoo).</sub>
+<sub>Part of [Officina](https://anthonymerx.github.io/officina/), a set of small open-source tools by [Anthony Mercer](https://github.com/anthonymerx).</sub>
