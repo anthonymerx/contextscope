@@ -1,6 +1,6 @@
 {
   "name": "@anthonymercer/contextscope",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "See what's actually in your LLM context window, and why your prompt cache keeps missing.",
   "type": "module",
   "author": "Anthony Mercer",

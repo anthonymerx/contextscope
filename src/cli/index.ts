@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { analyze, countRequestTokens, parseInput, resolveModel, type AnalysisResult, type CalibrationResult, type FindingSeverity, type ParsedRequest } from "../core/index.js";
 import { parseArgs, type CliArgs } from "./args.js";
+import { runSession } from "./session.js";
 import { VERSION } from "./version.js";
 import { renderTerminalReport } from "./terminal-report.js";
 import { renderHtmlReport } from "./html-report.js";
@@ -13,6 +14,7 @@ const HELP = `contextscope — see what's in your LLM context window
 
 Usage:
   contextscope analyze <file> [options]
+  contextscope session <file-or-directory>   Report coding-agent usage from local JSONL logs
 
 <file> is JSON, a JSON array, or JSONL of Anthropic Messages or OpenAI (Chat
 Completions or Responses) request bodies, optionally gzipped. Batch-API files
@@ -80,8 +82,15 @@ async function main(): Promise<void> {
     return;
   }
   if (!opts.command) fail("Missing command.", true);
-  if (opts.command !== "analyze") fail(`Unknown command "${opts.command}". Only \`analyze\` is supported.`, true);
+  if (opts.command !== "analyze" && opts.command !== "session") fail(`Unknown command "${opts.command}".`, true);
   if (!opts.file) fail("Missing input file.", true);
+  if (opts.command === "session") {
+    if (opts.calibrate || opts.format || opts.model || opts.verbose || opts.failOn || opts.html || opts.json) {
+      fail("The session command takes a file or directory. Request analysis options apply to analyze.");
+    }
+    try { runSession(opts.file); } catch (error) { fail((error as Error).message); }
+    return;
+  }
 
   const reportPaths: ReportPath[] = [
     ...(opts.html ? [{ label: "HTML" as const, path: opts.html }] : []),

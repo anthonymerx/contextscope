@@ -1,3 +1,4 @@
+import { analyzeSession, looksLikeSession } from "@core/session.js";
 import { analyze, parseInput } from "@core/analyze.js";
 import { calibrateRequest } from "@core/calibrate.js";
 import type { AnalysisJob, AnalysisReply } from "./analysis-protocol.js";
@@ -10,6 +11,10 @@ const scope = self as unknown as {
 scope.onmessage = ({ data: job }) => {
   try {
     scope.postMessage({ type: "started" });
+    if (looksLikeSession(job.input)) {
+      scope.postMessage({ type: "session", report: analyzeSession(job.input) });
+      return;
+    }
     const measured = job.measurement;
     const calibration = measured
       ? calibrateRequest(parseInput(job.input, job.options.format).requests[measured.requestIndex]!, measured.model, measured.exactTokens)

@@ -8,6 +8,7 @@ import { checkTextSize, readPossiblyGzippedFile } from "./lib/gunzip.js";
 import { analyzeInWorker } from "./analysis.js";
 import type { Measurement } from "./analysis-protocol.js";
 import { INSPECTOR_TEXT_LIMIT, SEGMENT_PAGE_SIZE, TREEMAP_SEGMENT_LIMIT, treemapBlocks } from "./lib/segment-preview.js";
+import { showSessionReport } from "./session-report.js";
 import { mountUsageReview, type UsageView } from "./usage-review.js";
 import { modelGroups, modelLabel, modelNotes, modelSummary } from "@core/model-summary.js";
 import { mountReportExports } from "./report-exports.js";
@@ -83,8 +84,8 @@ function shellHtml(): string {
 
     <main id="intake" class="intake">
       <div class="dropzone" id="dropzone">
-        <h2>drop a request, or paste one</h2>
-        <p class="lead">A single Anthropic Messages or OpenAI (Chat Completions or Responses) request, a JSON array, or JSONL - one API request per line, the shape an agent loop actually sends. Batch-API files and gateway logs are unwrapped. Keep <code>response.usage</code> beside each wrapped request to compare reported counts with the simulation. A gzipped <code>.jsonl.gz</code> works too, decompressed right here.</p>
+        <h2>drop a request or session log</h2>
+        <p class="lead">For reported usage, drop a Claude Code or Codex session JSONL. For request analysis, use a single Anthropic Messages or OpenAI (Chat Completions or Responses) request, a JSON array, or JSONL - one API request per line, the shape an agent loop actually sends. Batch-API files and gateway logs are unwrapped. Keep <code>response.usage</code> beside each wrapped request to compare reported counts with the simulation. A gzipped <code>.jsonl.gz</code> works too, decompressed right here.</p>
         <div class="intake-actions">
           <button class="btn primary" id="pick-file-btn" type="button">choose file…</button>
           <button class="btn" id="paste-btn" type="button">paste JSON…</button>
@@ -102,6 +103,14 @@ function shellHtml(): string {
       </div>
     </main>
 
+    <main id="session-report" class="content" hidden>
+      <h2 id="session-heading" tabindex="-1">Reported session usage</h2>
+      <div id="session-summary"></div>
+      <div id="session-rows" class="table-scroll" tabindex="0" role="region" aria-label="Usage by model step"></div>
+      <div id="session-pages" hidden><button class="btn" type="button" id="session-previous">Previous steps</button>
+        <button class="btn" type="button" id="session-next">Next steps</button></div>
+      <button class="btn" type="button" id="new-session-btn">new analysis</button>
+    </main>
     <div id="dashboard" class="dashboard">
       <nav aria-label="Request navigation"><div class="request-tabs" id="request-tabs" role="tablist" aria-label="Requests"></div></nav>
       <main><div class="content" id="content" role="tabpanel" tabindex="0"></div></main>
@@ -190,6 +199,7 @@ function showIntakeError(message: string | undefined): void {
 }
 
 function wireTopbar(): void {
+  $("#new-session-btn").addEventListener("click", resetAnalysis);
   $("#new-analysis-btn").addEventListener("click", resetAnalysis);
   $("#cancel-load-btn").addEventListener("click", () => {
     cancelPending();
@@ -280,6 +290,11 @@ function resetAnalysis(): void {
   state.selectedPair = -1;
   lastRawInput = undefined;
   groupsCache = undefined;
+  $("#session-report").hidden = true;
+  $("#session-summary").replaceChildren();
+  $("#session-rows").replaceChildren();
+  $("#session-previous").onclick = null;
+  $("#session-next").onclick = null;
   $("#content").replaceChildren();
   $("#request-tabs").replaceChildren();
   const paste = $("#paste-area") as HTMLTextAreaElement;
@@ -320,6 +335,16 @@ function runInput(read: (signal: AbortSignal) => Promise<string>, fresh: boolean
         claudeTokenScale: settings.calibration?.scale,
       }, ...(measurement ? { measurement } : {}) }, signal);
       signal.throwIfAborted();
+      if (completed.type === "session") {
+        const report = completed.report;
+        closeDrawer();
+        $("#dashboard").classList.remove("shown");
+        $("#topbar-controls").hidden = true;
+        $("#intake").style.display = "none";
+        ($("#paste-area") as HTMLTextAreaElement).value = "";
+        showSessionReport(report);
+        return;
+      }
       const result = completed.result;
       closeDrawer();
       state.format = settings.format;

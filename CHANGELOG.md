@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- Open Claude Code and Codex session JSONL in the web app or with `contextscope session <file-or-directory>`. Review reported tokens and cost per model call, source lines for cache-read drops and a comparison with the cache holding. Both paths process the transcript locally.
+
 ## [0.4.1] - 2026-11-26
 
 ### Fixed

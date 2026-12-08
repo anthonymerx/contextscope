@@ -1154,3 +1154,6 @@ footer.app-footer a {
   #new-analysis-btn { grid-column: 1 / -1; justify-self: end; }
   #model-select { min-width: 0; width: 100%; }
 }
+
+#session-report[hidden] { display: none; }
+#session-rows { min-width: 0; overflow: auto; }

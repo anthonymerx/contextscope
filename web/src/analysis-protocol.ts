@@ -1,6 +1,8 @@
 import type { AnalysisOptions, AnalysisResult } from "@core/types.js";
 import type { CalibrationResult } from "@core/calibrate.js";
 
+import type { SessionReport } from "@core/session.js";
+
 export interface Measurement {
   requestIndex: number;
   model: string;
@@ -17,4 +19,5 @@ export type AnalysisReply =
   | { type: "ready" }
   | { type: "started" }
   | { type: "success"; result: AnalysisResult; calibration?: CalibrationResult }
+  | { type: "session"; report: SessionReport }
   | { type: "error"; message: string };

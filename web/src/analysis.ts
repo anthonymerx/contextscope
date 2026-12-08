@@ -2,6 +2,7 @@ import type { AnalysisJob, AnalysisReply } from "./analysis-protocol.js";
 import workerAsset from "./analysis-worker.ts?worker&url";
 
 type Success = Extract<AnalysisReply, { type: "success" }>;
+type Completed = Success | Extract<AnalysisReply, { type: "session" }>;
 
 function resultContract(result: Success["result"] | undefined): boolean {
   if (!result || typeof result.parse?.complete !== "boolean" || !Array.isArray(result.parse.requests)) return false;
@@ -96,11 +97,11 @@ export async function prepareAnalysisWorker(signal: AbortSignal): Promise<void> 
 }
 
 /** One disposable worker per operation. Abort stops CPU work and drops its tokenizer caches. */
-export function analyzeInWorker(job: AnalysisJob, signal: AbortSignal, createWorker: (signal: AbortSignal) => Worker | Promise<Worker> = localWorker): Promise<Success> {
+export function analyzeInWorker(job: AnalysisJob, signal: AbortSignal, createWorker: (signal: AbortSignal) => Worker | Promise<Worker> = localWorker): Promise<Completed> {
   return new Promise((resolve, reject) => {
     let worker: Worker | undefined;
     let settled = false;
-    const finish = (result?: Success, error?: unknown): void => {
+    const finish = (result?: Completed, error?: unknown): void => {
       if (settled) return;
       settled = true;
       signal.removeEventListener("abort", abort);
@@ -124,6 +125,9 @@ export function analyzeInWorker(job: AnalysisJob, signal: AbortSignal, createWor
         if (reply?.type === "started" || reply?.type === "ready") return;
         if (reply?.type === "error" && typeof reply.message === "string") {
           finish(undefined, new Error(reply.message));
+        } else if (reply?.type === "session" && Array.isArray(reply.report?.rows)
+            && Array.isArray(reply.report.columns) && Array.isArray(reply.report.totals) && Array.isArray(reply.report.prices)) {
+          finish(reply as Completed);
         } else if (reply?.type === "success" && resultContract(reply.result)) {
           finish(reply as Success);
         } else {

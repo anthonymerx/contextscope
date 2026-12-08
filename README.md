@@ -250,6 +250,32 @@ showing a large potential saving. On the fixed example, actual cost is $0.4570,
 identical to the optimized figure, with zero findings. The timestamp fix alone
 would have saved 13.3%; both fixes together save 84%.
 
+### Where did this session lose its cache?
+
+Run `contextscope session <file-or-directory>` on a Claude Code or Codex JSONL transcript, or drop one on the web app. A directory is searched recursively for `.jsonl` and `.jsonl.gz` files and produces a separate report for each. Both paths read locally and show usage metadata. Prompts, tool arguments, and assistant replies stay out of the report.
+
+```sh
+contextscope session examples/sessions/claude-code.jsonl
+```
+
+```text
+Claude Code reported usage | claude-code.jsonl
+Step  Line  Model              Input  Read  Write  Output  Cost       Read collapse
+1     1     claude-sonnet-4-5  2100   0     2000   30      $0.008250  -
+2     2     claude-sonnet-4-5  2120   2000  0      40      $0.001560  -
+3     5     claude-sonnet-4-5  960    0     900    20      $0.003855  compaction recorded
+claude-sonnet-4-5 USD/MTok: input 3, read 0.3, write 3.75, output 15, 1h write 6
+input 5180 | read 2000 | write 2900 | output 90 | token cost $0.013665 | with cache holding $0.010398
+```
+
+Here the second model call reused 2,000 tokens. A compaction marker appears before the third call, which reused zero. Contextscope flags a collapse when reads fall by at least half from a positive count. The explanation names a recorded compaction, a change of model, or a Claude timestamp gap exceeding one hour. Each is a possible cause. A drop with no such evidence shows `unknown`. Earlier prompt edits cannot be distinguished from other misses using usage counters alone.
+
+Each row represents one model call, which can include an intermediate tool step during a user turn. Claude repeats a message ID across content blocks. Its last usage snapshot supplies the counters, and streaming output counts can be provisional. Codex repeats cumulative usage during rate-limit updates. A new cumulative snapshot contributes its last call's usage once. Input includes cache reads and writes. A missing counter displays as `n/a`. [Claude session files](https://code.claude.com/docs/en/agent-sdk/sessions) and [cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking). [Codex token events](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/protocol.rs).
+
+Dollar estimates apply the displayed standard, short-context API rates to the reported input and output. Claude writes use the logged 5-minute and 1-hour split when present, defaulting to 5 minutes. Codex uses the 30-minute write rate for explicit caching. Subscription billing, long-context premiums, service tiers and tool fees are outside this estimate. Unknown model prices show as `n/a`. [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
+
+**With cache holding** carries the prior cached prefix (reads plus writes) forward through calls on the same model. It caps the prefix at each call's input size, keeps any larger observed read, and clears the prefix on a model change. Extra reads replace ordinary input first, then short writes, then long writes. Output stays at its logged count. This is an optimistic comparison for the calls present in the file.
+
 ### Web app
 
 ```sh
