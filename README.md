@@ -784,7 +784,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Anthony Mercer
+[MIT](LICENSE) © 2026-2027 Anthony Mercer
 
 ---
 
